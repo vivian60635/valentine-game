@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>《小雞毛拯救小白計畫：情人節宇宙暴走篇》</title>
+  <style>
+    :root { --bg:#0b0f16; --text:#e8eefc; --muted:#a7b3d3; --accent:#ffffff; }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC","Heiti TC",Arial,sans-serif;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, #1a2a48 0%, transparent 55%),
+        radial-gradient(900px 500px at 110% 10%, #2b1a48 0%, transparent 60%),
+        var(--bg);
+      color:var(--text);
+      min-height:100svh;
+      display:flex;
+      justify-content:center;
+      padding:18px 14px 28px;
+    }
+    .wrap{ width:min(760px,100%); }
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom:12px;
+    }
+    .title h1{ margin:0; font-size:18px; letter-spacing:.5px; }
+    .title p{ margin:6px 0 0; font-size:12px; color:var(--muted); }
+
+    .rightCol{ display:flex; flex-direction:column; gap:10px; align-items:flex-end; }
+    .stats{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; font-size:12px; color:var(--muted); }
+    .pill{
+      padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08); backdrop-filter:blur(8px);
+    }
+    .badge{ color:var(--accent); font-weight:700; }
+
+    .topActions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    button.small, button.choice{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      color:var(--text);
+      border-radius:14px;
+      cursor:pointer;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+      touch-action:manipulation;
+    }
+    button.small{
+      padding:10px 12px; font-size:13px; background:rgba(255,255,255,.06);
+    }
+    button.small:active{ transform:scale(.99); }
+    button.small:hover{ background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08)); border-color:rgba(255,255,255,.20); }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 10px 35px rgba(0,0,0,.35);
+    }
+    .screen{
+      background:rgba(0,0,0,.15);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:14px;
+      min-height:240px;
+      overflow:hidden;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    .caret{ display:inline-block; width:8px; margin-left:2px; animation: blink 1s step-end infinite; }
+    @keyframes blink{ 50%{ opacity:0; } }
+
+    /* Media (final photo) */
+    #media { margin-top: 12px; display:none; }
+    #media.show { display:block; }
+    #media img{
+      width:100%;
+      max-height: 380px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    }
+    #media .cap{
+      margin-top:8px;
+      font-size:12px;
+      color: var(--muted);
+      line-height:1.4;
+    }
+
+    .choices{ margin-top:12px; display:grid; gap:10px; }
+    button.choice{
+      padding:12px 12px;
+      text-align:left;
+      font-size:15px;
+    }
+    button.choice:hover{ background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08)); border-color:rgba(255,255,255,.20); }
+    button.choice:active{ transform:scale(.99); }
+
+    .toast{
+      margin-top:10px; padding:10px 12px; border-radius:12px;
+      background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.10);
+      color:var(--muted); display:none;
+    }
+    .toast.show{ display:block; }
+
+    .footer{
+      margin-top:12px;
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;
+      color:var(--muted); font-size:12px;
+    }
+    .footerActions{ display:flex; gap:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>《小雞毛拯救小白計畫：情人節宇宙暴走篇》</h1>
+        <p>文字互動冒險（手機點開就能玩）</p>
+      </div>
+
+      <div class="rightCol">
+        <div class="topActions">
+          <button class="small" id="btnMusic">🎵 開啟音樂</button>
+          <button class="small" id="btnMute" title="靜音/取消靜音">🔇 靜音</button>
+        </div>
+        <div class="stats">
+          <div class="pill">愛的能量：<span class="badge" id="love">0</span></div>
+          <div class="pill">魔王力量：<span class="badge" id="demon">0</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="screen">
+        <div class="mono" id="text"></div>
+        <div id="media"></div>
+      </div>
+
+      <div class="choices" id="choices"></div>
+      <div class="toast" id="toast"></div>
+
+      <div class="footer">
+        <div>提示：點選選項繼續｜手機通常需要「點一下」才允許播放音樂</div>
+        <div class="footerActions">
+          <button class="small" id="btnSkip">略過打字</button>
+          <button class="small" id="btnRestart">重新開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ 背景音樂：把 mp3 放同資料夾，檔名改成 bgm.mp3 -->
+  <audio id="bgm" preload="auto" loop>
+    <source src="bgm.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // ========= 小設定 =========
+    const TYPE_SPEED_MS = 16;
+    const AUTO_SAVE = true;
+    const SAVE_KEY = "valentine_chick_save_v3";
+
+    // ✅ 你們的合照：把圖片放同資料夾，命名 photo.jpg（或改成 .png）
+    const FINAL_PHOTO_SRC = "photo.jpg";
+    const FINAL_PHOTO_CAPTION = "（小雞毛：我才沒有很感動。下一秒：其實超感動。）";
+
+    // ========= 狀態 =========
+    let state = { nodeId: "start", love: 0, demon: 0 };
+
+    // ========= UI =========
+    const elText = document.getElementById("text");
+    const elChoices = document.getElementById("choices");
+    const elLove = document.getElementById("love");
+    const elDemon = document.getElementById("demon");
+    const elToast = document.getElementById("toast");
+    const elMedia = document.getElementById("media");
+
+    const btnSkip = document.getElementById("btnSkip");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnMusic = document.getElementById("btnMusic");
+    const btnMute = document.getElementById("btnMute");
+
+    const bgm = document.getElementById("bgm");
+    let musicEnabled = false;
+
+    // ========= 打字機 =========
+    let typing = { timer: null, fullText: "", index: 0, done: true };
+
+    function stopTyping(){
+      if (typing.timer) clearInterval(typing.timer);
+      typing.timer = null;
+      typing.done = true;
+    }
+
+    function typeText(full){
+      stopTyping();
+      typing.fullText = full;
+      typing.index = 0;
+      typing.done = false;
+
+      elText.textContent = "";
+      elText.insertAdjacentHTML("beforeend", '<span class="caret">▍</span>');
+
+      typing.timer = setInterval(() => {
+        if (typing.index >= typing.fullText.length){
+          stopTyping();
+          elText.textContent = typing.fullText;
+          elText.insertAdjacentHTML("beforeend", '<span class="caret">▍</span>');
+          renderChoices();
+          return;
+        }
+        const before = typing.fullText.slice(0, typing.index + 1);
+        elText.textContent = before;
+        elText.insertAdjacentHTML("beforeend", '<span class="caret">▍</span>');
+        typing.index++;
+      }, TYPE_SPEED_MS);
+    }
+
+    function skipTyping(){
+      if (typing.done) return;
+      stopTyping();
+      elText.textContent = typing.fullText;
+      elText.insertAdjacentHTML("beforeend", '<span class="caret">▍</span>');
+      renderChoices();
+    }
+
+    // ========= 音樂控制 =========
+    async function startMusic(){
+      try{
+        await bgm.play();
+        musicEnabled = true;
+        btnMusic.textContent = "🎵 音樂播放中";
+        toast("背景音樂已開啟");
+      } catch (e){
+        // 手機常見：必須由使用者手勢觸發
+        toast("手機需要點一下才允許播放音樂");
+      }
+    }
+
+    function toggleMute(){
+      bgm.muted = !bgm.muted;
+      btnMute.textContent = bgm.muted ? "🔈 取消靜音" : "🔇 靜音";
+      toast(bgm.muted ? "已靜音" : "已取消靜音");
+    }
+
+    // ========= 小工具 =========
+    function toast(msg){
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(elToast._t);
+      elToast._t = setTimeout(() => elToast.classList.remove("show"), 1700);
+    }
+
+    function setStats(){
+      elLove.textContent = state.love;
+      elDemon.textContent = state.demon;
+      if (AUTO_SAVE) save();
+    }
+
+    function resetState(){
+      state = { nodeId: "start", love: 0, demon: 0 };
+    }
+
+    function clearMedia(){
+      elMedia.className = "";
+      elMedia.innerHTML = "";
+      elMedia.style.display = "none";
+    }
+
+    function setMedia(media){
+      clearMedia();
+      if (!media) return;
+      if (media.type === "photo"){
+        elMedia.style.display = "block";
+        elMedia.classList.add("show");
+        elMedia.innerHTML = `
+          <img src="${media.src}" alt="我們的合照" loading="lazy" />
+          <div class="cap">${media.caption || ""}</div>
+        `;
+      }
+    }
+
+    function ensureMusic(){
+      // 讓「點選任何選項」都會嘗試播放（只會成功一次）
+      if (!musicEnabled) startMusic();
+    }
+
+    function go(nextId, effectFn){
+      ensureMusic();
+      if (typeof effectFn === "function") effectFn(state);
+      state.nodeId = nextId;
+      setStats();
+      renderNode();
+    }
+
+    // ========= 存檔 =========
+    function save(){
+      try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, musicEnabled, muted: bgm.muted })); } catch(e){}
+    }
+    function load(){
+      try{
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const obj = JSON.parse(raw);
+        if (!obj || !obj.nodeId) return false;
+        state = { ...state, ...obj };
+        if (typeof obj.muted === "boolean") bgm.muted = obj.muted;
+        if (obj.musicEnabled) musicEnabled = true;
+        return true;
+      } catch(e){ return false; }
+    }
+    function clearSave(){
+      try{ localStorage.removeItem(SAVE_KEY); } catch(e){}
+    }
+
+    // ========= 劇情節點 =========
+    const NODES = {
+      start: {
+        text: () => (
+`🎬 開場
+
+系統警報：
+⚠ 情人節能量異常
+⚠ 浪漫指數下降
+⚠ 原因疑似：小雞毛嘴硬症候群
+
+小白已被「莫名其妙的低氣壓」綁架。
+
+是否啟動救援？`
+        ),
+        choices: [
+          { label: "✅ 立刻啟動", next: "q1_app" },
+          { label: "😎 先假裝不知道今天什麼日子", next: "start_scream" }
+        ]
+      },
+
+      start_scream: {
+        text: () => (
+`系統尖叫：
+
+你完蛋了。
+
+（但任務還是要做，因為是你的小雞毛做的遊戲。）`
+        ),
+        choices: [
+          { label: "✅ 好啦立刻啟動", next: "q1_app" }
+        ]
+      },
+
+      q1_app: {
+        text: () => (
+`🐥 第一關：命運滑動審判
+
+時間倒轉。
+WOOTALK 畫面出現。
+宇宙法官（愛心雞）現身。
+
+📝 問題 1：
+我們是在什麼軟體認識的？`
+        ),
+        choices: [
+          { label: "A. Tinder", next: "q1_wrong", effect: s => { s.demon += 5; } },
+          { label: "B. WOOTALK", next: "q1_right", effect: s => { s.love += 15; } },
+          { label: "C. 公園撿到", next: "q1_wrong", effect: s => { s.demon += 5; } }
+        ]
+      },
+      q1_wrong: {
+        text: () => (
+`法官敲槌：
+
+「記性這樣不行。」
+
+（系統：請你重新選。）`
+        ),
+        choices: [{ label: "🔁 重新作答", next: "q1_app" }]
+      },
+      q1_right: {
+        text: () => (
+`✔ 答對。
+
+系統提示：命運滑動已成立。
+（宇宙偷偷把你們的緣分存檔了。）`
+        ),
+        choices: [{ label: "➡️ 進入第二關", next: "q2_anniv" }]
+      },
+
+      q2_anniv: {
+        text: () => (
+`💘 第二關：月亮門鎖
+
+畫面出現一顆會發光的月亮🌕
+月亮說：「回答我們的紀念日。」
+
+📝 問題 2：
+我們的紀念日是？`
+        ),
+        choices: [
+          { label: "A. 聖誕節", next: "q2_wrong", effect: s => { s.demon += 5; } },
+          { label: "B. 中秋節 烤肉烤肉烤肉烤肉 選錯你就死定了", next: "q2_right", effect: s => { s.love += 20; } },
+          { label: "C. 元旦", next: "q2_wrong", effect: s => { s.demon += 5; } }
+        ]
+      },
+      q2_wrong: {
+        text: () => (
+`月亮冷冷地說：
+
+「小白，不要故意想看其他選項會有甚麼出現，下次讓你重新開始哦!!!」
+
+（系統：好好選。）`
+        ),
+        choices: [{ label: "🔁 重新作答", next: "q2_anniv" }]
+      },
+      q2_right: {
+        text: () => (
+`✅ 正確解答：中秋節
+
+月亮瞬間變超圓（叮！）
+旁白：小白嘴巴很硬，但心裡其實記得很清楚。`
+        ),
+        choices: [{ label: "➡️ 進入第二點五關", next: "q3_meet" }]
+      },
+
+      q3_meet: {
+        text: () => (
+`✈️ 第二點五關：第一次見面宇宙審判
+
+宇宙法官翻出一份閃閃發光的檔案。
+
+📝 問題 3：
+我們第一次見面是在？`
+        ),
+        choices: [
+          { label: "A. 外太空轉機站", next: "q3_wrong", effect: s => { s.demon += 5; } },
+          { label: "B. 台灣的桃園機場", next: "q3_right", effect: s => { s.love += 25; } },
+          { label: "C. 便利商店冷凍櫃前", next: "q3_wrong", effect: s => { s.demon += 5; } },
+          { label: "D. 平行宇宙月球跑道", next: "q3_wrong", effect: s => { s.demon += 5; } }
+        ]
+      },
+      q3_wrong: {
+        text: () => (
+`法官皺眉：
+
+「你是跟誰見面，從實招來？」
+
+（系統：請重新選。）`
+        ),
+        choices: [{ label: "🔁 重新作答", next: "q3_meet" }]
+      },
+      q3_right: {
+        text: () => (
+`✔ 答對：台灣的桃園機場
+
+畫面突然安靜。
+人來人往的機場、行李箱滾輪的聲音，
+還有一點緊張。`
+        ),
+        choices: [{ label: "➡️ 進入第三關", next: "q4_wait" }]
+      },
+
+      q4_wait: {
+        text: () => (
+`🐣 第三關：荒謬心理測驗
+
+📝 問題 4：
+當小白很晚很晚很晚回訊息時，小雞毛其實會？`
+        ),
+        choices: [
+          { label: "A. 超過 12 點會睡覺（嘴上說要睡）", next: "q4_a" },
+          { label: "B. 12 點前會看手機 18 次", next: "q4_b" }
+        ]
+      },
+      q4_a: {
+        text: () => (
+`系統顯示：
+
+「嘴上說要睡，
+其實 12:30 才睡著。」
+
+背景補一句：
+已查看手機 9 次。`
+        ),
+        choices: [{ label: "➡️ 下一題", next: "q5_react", effect: s => { s.love += 10; } }]
+      },
+      q4_b: {
+        text: () => (
+`系統判定：
+
+「小雞毛已進入等待模式。」
+已查看手機 18 次。`
+        ),
+        choices: [{ label: "➡️ 下一題", next: "q5_react", effect: s => { s.love += 15; } }]
+      },
+
+      q5_react: {
+        text: () => (
+`📝 問題 5：
+當小白沒有花時間陪伴小雞毛時，小雞毛會？`
+        ),
+        choices: [
+          { label: "A. 生氣 5 秒", next: "q5_pass", effect: s => { s.demon += 5; s.love += 5; toast("氣一下但還是愛"); } },
+          { label: "B. 生氣 3 秒", next: "q5_pass", effect: s => { s.demon += 3; s.love += 7; toast("氣更短一點"); } },
+          { label: "C. 你最好快點哄他，不然他不理你一天!!!!!", next: "q5_pass", effect: s => { s.love += 20; toast("被小白哄了：偷偷爽"); } }
+        ]
+      },
+      q5_pass: {
+        text: () => (
+`系統結論：
+
+嘴硬程度（可疑）+50
+開心程度（超明顯）+100`
+        ),
+        choices: [{ label: "➡️ 下一題", next: "q6_penguin" }]
+      },
+
+      q6_penguin: {
+        text: () => (
+`📝 問題 6：
+如果小白變成一隻企鵝？`
+        ),
+        choices: [
+          { label: "A. 還是會愛他", next: "q6_pass", effect: s => { s.love += 10; } },
+          { label: "B. 幫他圍圍巾", next: "q6_pass", effect: s => { s.love += 10; } },
+          { label: "C. 跟他一起當企鵝", next: "q6_pass", effect: s => { s.love += 10; } }
+        ]
+      },
+      q6_pass: {
+        text: () => (
+`系統結論：
+
+⚠ 小雞毛已中「小白病毒」
+⚠ 無法移除
+⚠ 建議永久保存`
+        ),
+        choices: [{ label: "➡️ 進入第四關", next: "q7_wish" }]
+      },
+
+      q7_wish: {
+        text: () => (
+`🌍 第四關：未來傳送門
+
+三個傳送門出現：
+- 北海道看雪
+- 冰島看極光
+- 瑞士滑雪
+- 英國婚禮 (妹妹去一邊)
+- 沖繩吃海鮮 (vivi 好想要哦~~~)
+
+📝 問題 7：
+未來想和小白一起完成幾個願望？`
+        ),
+        choices: [
+          { label: "A. 1 個", next: "q7_pass", effect: s => { s.love += 5; } },
+          { label: "B. 10 個", next: "q7_pass", effect: s => { s.love += 10; } },
+          { label: "C. 一輩子", next: "q7_pass", effect: s => { s.love += 25; } }
+        ]
+      },
+      q7_pass: {
+        text: () => (
+`傳送門沒有立刻打開。
+系統說：
+
+「要進真結局，還差最後一題。」`
+        ),
+        choices: [{ label: "🔒 進入隱藏最終問題", next: "q8_hidden" }]
+      },
+
+      q8_hidden: {
+        text: () => (
+`🔒 隱藏最終問題：宇宙核心驗證
+
+畫面突然變黑。
+⚠ 最終驗證啟動
+⚠ 情人節核心問題
+
+📝 問題 8：
+如果時間重來，
+回到那個 WOOTALK 的夜晚——
+小白會怎麼做？`
+        ),
+        choices: [
+          { label: "A. 滑過去，繼續當路人", next: "q8_wrong", effect: s => { s.demon += 8; } },
+          { label: "B. 想一想再決定", next: "q8_wrong", effect: s => { s.demon += 6; } },
+          { label: "C. 努力滑到小雞毛，再跟他說一次 HI P", next: "q8_right", effect: s => { s.love += 30; } }
+        ]
+      },
+      q8_wrong: {
+        text: () => (
+`宇宙沉默。
+
+法官小聲說：
+「你確定嗎？」
+
+（系統：不行，重選。）`
+        ),
+        choices: [{ label: "🔁 重新作答", next: "q8_hidden" }]
+      },
+      q8_right: {
+        text: () => (
+`✔ 驗證通過
+✔ 核心情感確認
+✔ 真結局解鎖`
+        ),
+        choices: [{ label: "➡️ 進入最終章", next: "final" }]
+      },
+
+      final: {
+        text: () => (
+`🌌 最終章：宇宙突然安靜
+
+沒有法官。
+沒有警報。
+沒有考題。
+
+只有小雞毛的聲音。
+
+小鼻鼻，
+
+我一直記得，
+那一天我問你什麼時候要跟我在一起時，
+你跟我說：「我們不是已經在一起了嗎？」
+我很開心喔。
+
+我知道你要考慮很多事情，
+我也會努力體諒你喔。
+
+可是你還是要努力陪我一起出去玩喔（過夜的）。
+
+未來的地方，
+我想一個一個跟你去。
+
+情人節快樂，小Didi。
+
+宇宙可以亂跳，
+但我不會亂選。
+
+我會選你。 ❤️`
+        ),
+        media: { type: "photo", src: FINAL_PHOTO_SRC, caption: FINAL_PHOTO_CAPTION },
+        choices: [
+          { label: "✅ 任務完成（永久陪伴模式）", next: "end", effect: s => { s.love += 20; toast("永久陪伴模式啟動"); } }
+        ]
+      },
+
+      end: {
+        text: (s) => (
+`🎉 任務完成
+
+已成功救回小白。
+已解鎖：永久陪伴模式 🤍
+
+你的分數：
+愛的能量：${s.love}
+魔王力量：${s.demon}
+
+— THE END —`
+        ),
+        media: { type: "photo", src: FINAL_PHOTO_SRC, caption: FINAL_PHOTO_CAPTION },
+        choices: [
+          { label: "🔁 再玩一次", next: "start", effect: () => { resetState(); clearSave(); } }
+        ]
+      }
+    };
+
+    // ========= 渲染 =========
+    function renderNode(){
+      elChoices.innerHTML = "";
+      elToast.classList.remove("show");
+
+      const node = NODES[state.nodeId];
+      setMedia(node.media);
+
+      const txt = (typeof node.text === "function") ? node.text(state) : String(node.text);
+      typeText(txt);
+
+      // 顯示靜音按鈕狀態
+      btnMute.textContent = bgm.muted ? "🔈 取消靜音" : "🔇 靜音";
+
+      // 如果之前有開過音樂，嘗試恢復播放（仍可能被系統擋）
+      if (musicEnabled) {
+        bgm.play().catch(() => {});
+        btnMusic.textContent = "🎵 音樂播放中";
+      }
+    }
+
+    function renderChoices(){
+      elChoices.innerHTML = "";
+      const node = NODES[state.nodeId];
+      node.choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.textContent = c.label;
+        btn.onclick = () => go(c.next, c.effect);
+        elChoices.appendChild(btn);
+      });
+    }
+
+    // ========= 事件 =========
+    btnSkip.addEventListener("click", skipTyping);
+    btnRestart.addEventListener("click", () => {
+      stopTyping();
+      resetState();
+      clearSave();
+      clearMedia();
+      setStats();
+      renderNode();
+    });
+    btnMusic.addEventListener("click", startMusic);
+    btnMute.addEventListener("click", toggleMute);
+
+    // ========= 啟動 =========
+    (function init(){
+      const loaded = AUTO_SAVE ? load() : false;
+      setStats();
+      renderNode();
+      if (loaded) toast("已載入上次進度");
+    })();
+
+    function setStats(){
+      elLove.textContent = state.love;
+      elDemon.textContent = state.demon;
+      if (AUTO_SAVE) save();
+    }
+  </script>
+</body>
+</html>
